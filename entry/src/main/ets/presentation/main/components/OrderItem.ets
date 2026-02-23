@@ -1,4 +1,4 @@
-import FoodOrder from "../models/FoodOrder";
+import FoodOrder from "../../../models/FoodOrder";
 
 @ComponentV2
 export struct OrderItem {
