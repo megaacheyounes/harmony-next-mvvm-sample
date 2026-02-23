@@ -4,10 +4,10 @@ import FoodOrder from '../../models/FoodOrder';
 import MainUIState from './MainUIState';
 
 @Entry
-@Component
+@ComponentV2
 struct Index {
   viewModel: MainViewModel = new MainViewModel();
-  @State uiState: MainUIState = this.viewModel.uiState
+  @Local uiState: MainUIState = this.viewModel.uiState
 
   async aboutToAppear() {
     await this.viewModel.loadOrders();

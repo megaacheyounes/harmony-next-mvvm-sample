@@ -1,11 +1,11 @@
 import FoodOrder from "../../models/FoodOrder";
 
-@Observed
+@ObservedV2
 export default class MainUIState {
-  @Track
+  @Trace
   public loading: boolean = true
-  @Track
+  @Trace
   public error?: string
-  @Track
+  @Trace
   public orders: Array<FoodOrder> = new Array()
 }

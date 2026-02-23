@@ -1,7 +1,7 @@
 import Routes from '../Routes'
 
 @Entry
-@Component
+@ComponentV2
 struct Index {
   aboutToAppear() {
     this.getUIContext()

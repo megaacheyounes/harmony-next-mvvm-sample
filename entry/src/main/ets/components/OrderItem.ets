@@ -1,8 +1,13 @@
 import FoodOrder from "../models/FoodOrder";
 
-@Component
+@ComponentV2
 export struct OrderItem {
-  @Prop order: FoodOrder;
+  @Param order: FoodOrder = {
+    id: 0,
+    title: "",
+    price: 0,
+    status: ""
+  };
 
   build() {
     Column({ space: 10 }) {
