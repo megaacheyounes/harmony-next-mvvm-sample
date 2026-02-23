@@ -1,15 +1,21 @@
 import MainViewModel from './MainViewModel';
-import { OrderItem } from '../../components/OrderItem';
+import { OrderItem } from './components/OrderItem';
 import FoodOrder from '../../models/FoodOrder';
 import MainUIState from './MainUIState';
+import hilog from '@ohos.hilog';
 
-@Entry
-@Component
-struct Index {
+const TAG = 'MainScreen'
+
+@ComponentV2
+export struct MainScreen {
+  //params
+  @Param exampleParam: Optional<string> = undefined
+  //state
   viewModel: MainViewModel = new MainViewModel();
-  @State uiState: MainUIState = this.viewModel.uiState
+  @Local uiState: MainUIState = this.viewModel.uiState
 
   async aboutToAppear() {
+    hilog.info(0, TAG, 'MainScreen received parameter: %{public}s', this.exampleParam ?? 'undefined')
     await this.viewModel.loadOrders();
   }
 

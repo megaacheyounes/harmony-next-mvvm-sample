@@ -1,12 +1,12 @@
 import Routes from '../Routes'
 
 @Entry
-@Component
+@ComponentV2
 struct Index {
   aboutToAppear() {
     this.getUIContext()
       .getRouter()
-      .pushUrl({ url: Routes.Main })
+      .pushUrl({ url: Routes.Main, params: { example: 'hello world' } })
   }
 
   build() {

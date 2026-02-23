@@ -31,7 +31,7 @@ Text("Delivered");
 
 ## MVVM data flow Overview
 
-Here's how data flows through this MVVM based app, taking the `MainPage` as an example
+Here's how data flows through this MVVM based app, taking the `MainScreen` as an example
 
 ```mermaid
 sequenceDiagram
@@ -122,18 +122,18 @@ export class FakeRepository {
 Define an observable state class that the UI can react to:
 
 ```typescript
-// entry/src/main/ets/pages/main/MainUIState.ets
+// entry/src/main/ets/presentation/main/MainUIState.ets
 import FoodOrder from "../../models/FoodOrder";
 
-@Observed
+@ObservedV2
 export default class MainUIState {
-  @Track
+  @Trace
   public loading: boolean = true;
 
-  @Track
+  @Trace
   public error?: string;
 
-  @Track
+  @Trace
   public orders: Array<FoodOrder> = new Array();
 }
 ```
@@ -143,19 +143,23 @@ export default class MainUIState {
 The ViewModel contains your business logic and manages the UI state:
 
 ```typescript
-// entry/src/main/ets/pages/main/MainViewModel.ets
+// entry/src/main/ets/presentation/main/MainViewModel.ets
 import { FakeRepository } from "../../data/FakeRepository";
 import MainUIState from "./MainUIState";
 
 export default class MainViewModel {
-  private repo: FakeRepository = new FakeRepository();
+  private repo: FakeRepository;
 
   // Reactive state (UI will re-render when this changes)
   public uiState: MainUIState = new MainUIState();
+  constructor(repo: FakeRepository = new FakeRepository()) {
+    this.repo = repo
+  }
 
   async loadOrders() {
     try {
       this.uiState.loading = true;
+      this.uiState.error = undefined;
 
       // Simulate potential errors
       // throw new Error("No Internet connection!")
@@ -180,15 +184,20 @@ export default class MainViewModel {
 
 ### Step 5: Create Reusable UI Components
 
-Build modular components that accept data as props:
+Build modular components that accept data as params:
 
 ```typescript
-// entry/src/main/ets/components/OrderItem.ets
-import FoodOrder from "../models/FoodOrder";
+// entry/src/main/ets/presentation/main/components/OrderItem.ets
+import FoodOrder from "../../../models/FoodOrder";
 
-@Component
+@ComponentV2
 export struct OrderItem {
-  @Prop order: FoodOrder;
+  @Param order: FoodOrder = {
+    id: 0,
+    title: "",
+    price: 0,
+    status: ""
+  };
 
   build() {
     Column({ space: 10 }) {
@@ -224,26 +233,25 @@ export struct OrderItem {
 **Component benefits:**
 
 - Reusable across different screens
-- Accepts dynamic data via `@Prop`
+- Accepts dynamic data via `@Param`
 - Encapsulates styling and behavior
 - Easy to test and maintain
 
 ### Step 6: Wire Everything Together in the View
 
-Finally, create your main view that connects all the pieces:
+Finally, create your main view layer and wire it from the route page:
 
 ```typescript
-// entry/src/main/ets/pages/main/Main.ets
+// entry/src/main/ets/presentation/main/MainScreen.ets
 import MainViewModel from './MainViewModel';
-import { OrderItem } from '../../components/OrderItem';
+import { OrderItem } from './components/OrderItem';
 import FoodOrder from '../../models/FoodOrder';
 import MainUIState from './MainUIState';
 
-@Entry
-@Component
-struct Index {
+@ComponentV2
+export struct MainScreen {
   viewModel: MainViewModel = new MainViewModel();
-  @State uiState: MainUIState = this.viewModel.uiState
+  @Local uiState: MainUIState = this.viewModel.uiState
 
   async aboutToAppear() {
     await this.viewModel.loadOrders();
@@ -310,7 +318,7 @@ struct Index {
         .fontWeight(FontWeight.Bold)
         .margin({ bottom: 12 })
 
-      // 🎯 Dynamic list rendering - no hardcoded values!
+      // Dynamic list rendering - no hardcoded values
       ForEach(this.uiState.orders,
         (order: FoodOrder) => {
           OrderItem({ order: order })
@@ -321,6 +329,19 @@ struct Index {
     .width('100%')
     .padding(16)
     .alignItems(HorizontalAlign.Center)
+  }
+}
+```
+
+```typescript
+// entry/src/main/ets/pages/Main.ets
+import { MainScreen } from '../presentation/main/MainScreen'
+
+@Entry
+@ComponentV2
+struct Main {
+  build() {
+    MainScreen()
   }
 }
 ```
